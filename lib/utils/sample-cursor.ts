@@ -50,25 +50,24 @@ export function sampleCursorReducer(
   const referenceSeries = action.referenceSeries
   if (!referenceSeries?.points.length) return cursor
   const points = referenceSeries.points
+  const descending = points[0]!.x > points.at(-1)!.x
+  const leftmostIndex = descending ? points.length - 1 : 0
+  const rightmostIndex = descending ? 0 : points.length - 1
   const nearest = findNearestSample(
     points,
-    cursor.pinnedX ?? cursor.hoverX ?? points[0]!.x,
+    cursor.pinnedX ?? cursor.hoverX ?? points[leftmostIndex]!.x,
   )
-  const index = nearest ? points.indexOf(nearest) : 0
+  const index = nearest ? points.indexOf(nearest) : leftmostIndex
+  const stepDelta =
+    action.key === "ArrowRight" ? (descending ? -1 : 1) : descending ? 1 : -1
   const nextIndex =
     action.key === "Home"
-      ? 0
+      ? leftmostIndex
       : action.key === "End"
-        ? points.length - 1
+        ? rightmostIndex
         : action.key === "Enter"
           ? index
-          : Math.max(
-              0,
-              Math.min(
-                points.length - 1,
-                index + (action.key === "ArrowRight" ? 1 : -1),
-              ),
-            )
+          : Math.max(0, Math.min(points.length - 1, index + stepDelta))
   const sample = points[nextIndex]!
   return {
     ...cursor,

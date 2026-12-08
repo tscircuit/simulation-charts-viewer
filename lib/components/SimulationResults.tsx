@@ -136,7 +136,7 @@ export function SimulationResults({
             dispatchCursor({
               type: "hover",
               coordinate,
-              referenceSeries: simulationResult.series.find(
+              referenceSeries: pane.series.find(
                 (entry) => entry.id === referenceSeriesId,
               ),
             })
@@ -145,7 +145,7 @@ export function SimulationResults({
             dispatchCursor({
               type: "pin",
               coordinate,
-              referenceSeries: simulationResult.series.find(
+              referenceSeries: pane.series.find(
                 (entry) => entry.id === referenceSeriesId,
               ),
             })
@@ -157,8 +157,8 @@ export function SimulationResults({
                 : {
                     type: "step",
                     key,
-                    xAxisUnit: simulationResult.xAxis.unit,
-                    referenceSeries: simulationResult.series.find(
+                    xAxisUnit: pane.simulationResult.xAxis.unit,
+                    referenceSeries: pane.series.find(
                       (entry) => entry.id === referenceSeriesId,
                     ),
                   },
