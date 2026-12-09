@@ -5,6 +5,7 @@ import type {
   SimulationSignalWaveformResult,
 } from "circuit-json"
 import { SERIES_COLORS, pairSamples } from "./get-simulation-result"
+import { isSwitchingChannel } from "./is-switching-channel"
 import type {
   Sample,
   SimulationChannelId,
@@ -247,8 +248,7 @@ export function getEyeDiagramResult({
       element.simulation_pcb_transient_channel_simulation_id === simulationId &&
       (!selected ||
         selected.includes(element.simulation_pcb_driver_receiver_channel_id)) &&
-      !element.driver_disabled &&
-      !/^0+$|^1+$/.test(element.pattern.replaceAll(/\s/g, "")),
+      isSwitchingChannel(element),
   )
   const channelIds = new Set(
     channels.map(

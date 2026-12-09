@@ -309,7 +309,7 @@ function createScopeDisplayCircuit({
   experimentId: string
   includeCurrentChannel?: boolean
 }): AnyCircuitElement[] {
-  const circuit: AnyCircuitElement[] = [
+  const circuit: (AnyCircuitElement | LegacyTransientGraph)[] = [
     {
       type: "simulation_experiment",
       simulation_experiment_id: experimentId,

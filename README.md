@@ -32,6 +32,20 @@ The React-free `@tscircuit/simulation-charts-viewer/data` entrypoint exports `ge
 
 Install a released version with `bun add https://jscdn.tscircuit.com/@tscircuit/simulation-charts-viewer/VERSION.tgz`. The host supplies React 18.2 or 19 and `circuit-json`.
 
+## Signal integrity inspection
+
+The optional `SignalIntegrityViewer` coordinates a PCB view, physical cross-sections, and the existing waveform/eye plots around a selected channel. Install `@tscircuit/pcb-viewer` to use its board view.
+
+```tsx
+import { SignalIntegrityViewer } from "@tscircuit/simulation-charts-viewer/signal-integrity"
+
+<SignalIntegrityViewer circuitJson={circuitJson} sections={sections} />
+```
+
+The host supplies `SignalIntegritySection[]`: route endpoints and cross-section dimensions in millimetres, plus optional frequency-specific R/L/G/C values in SI units per metre. The viewer displays these values; it does not run extraction or simulation. Impedance and delay are labeled low-loss estimates derived from the supplied L/C values. `channelId`/`onChannelChange` and `sectionId`/`onSectionChange` support controlled selection.
+
+The Cosmos parallel-bus fixtures follow [0hmx's TSX/core test pattern](https://github.com/tscircuit/signal-integrity-pipeline/tree/1b6355fced066d2a4a13cc6b140f6c1aec9c8fca/tests/fixtures). Core generates the routed board, ports, and fabrication stackup. Waveforms and RLGC values are explicitly synthetic display fixtures, not solver validation.
+
 ## Development
 
 ```sh
