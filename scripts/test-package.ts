@@ -44,6 +44,13 @@ try {
     types: "./dist/data/index.d.ts",
     default: "./dist/data/index.js",
   })
+  assert.deepEqual(packed.exports["./signal-integrity"], {
+    types: "./dist/signal-integrity/index.d.ts",
+    default: "./dist/signal-integrity/index.js",
+  })
+  assert.deepEqual(packed.peerDependenciesMeta["@tscircuit/pcb-viewer"], {
+    optional: true,
+  })
   assert.ok(!(await readdir(target)).includes("examples"))
   await writeFile(
     join(directory, "package.json"),
@@ -94,9 +101,15 @@ try {
       `
     import assert from 'node:assert/strict';
     import React from 'react';
+    import {createRequire} from 'node:module';
     import {renderToStaticMarkup} from 'react-dom/server';
     import {SimulationChartsViewer} from '@tscircuit/simulation-charts-viewer';
+    import {SignalIntegrityViewer} from '@tscircuit/simulation-charts-viewer/signal-integrity';
     assert.match(renderToStaticMarkup(React.createElement(SimulationChartsViewer,{circuitJson:[]})),/No simulation found/);
+    assert.match(renderToStaticMarkup(React.createElement(SignalIntegrityViewer,{circuitJson:[]})),/No PCB channel simulations found/);
+    const require=createRequire(import.meta.url);
+    assert.throws(()=>require.resolve('@tscircuit/core'));
+    assert.throws(()=>require.resolve('@tscircuit/pcb-viewer'));
   `,
     ],
     directory,
@@ -106,9 +119,13 @@ try {
     `
     import {SimulationChartsViewer,type SimulationChartsViewerProps} from '@tscircuit/simulation-charts-viewer';
     import {getSimulationResult} from '@tscircuit/simulation-charts-viewer/data';
+    import {SignalIntegrityViewer,type SignalIntegrityViewerProps,type SignalIntegritySection} from '@tscircuit/simulation-charts-viewer/signal-integrity';
     const props:SimulationChartsViewerProps={circuitJson:[],hideControls:true};
     const viewer=<SimulationChartsViewer {...props}/>;
-    void viewer;void getSimulationResult;
+    const sections:SignalIntegritySection[]=[];
+    const inspection:SignalIntegrityViewerProps={circuitJson:[],sections};
+    const inspector=<SignalIntegrityViewer {...inspection}/>;
+    void viewer;void inspector;void getSimulationResult;
   `,
   )
   await writeFile(
