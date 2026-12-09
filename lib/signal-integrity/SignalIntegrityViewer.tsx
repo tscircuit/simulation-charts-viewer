@@ -1,9 +1,10 @@
 import type { SimulationPcbDriverReceiverChannel } from "circuit-json"
-import { type CSSProperties, useId, useMemo, useState } from "react"
+import { type CSSProperties, useId, useMemo, useRef, useState } from "react"
 import { SimulationChartsViewer } from "../components/SimulationChartsViewer"
 import { getSimulationOptions } from "../data/get-simulation-result"
 import { isSwitchingChannel } from "../data/is-switching-channel"
 import type { SimulationCircuitJson } from "../data/types"
+import { useContainerHeight } from "../utils/use-container-height"
 import { channelCircuit, endpointLabel } from "./channel-circuit"
 import { SignalIntegrityBoard } from "./SignalIntegrityBoard"
 import { SignalIntegrityCrossSection } from "./SignalIntegrityCrossSection"
@@ -31,6 +32,9 @@ type SignalIntegrityChannelId =
   SimulationPcbDriverReceiverChannel["simulation_pcb_driver_receiver_channel_id"]
 
 const EMPTY_SECTIONS: readonly SignalIntegritySection[] = []
+// Keep board controls usable while reserving a full chart in short hosts.
+const MIN_GEOMETRY_HEIGHT = 120
+const MIN_RESULTS_HEIGHT = 300
 
 /** Coordinate existing board and chart viewers around one selected channel. */
 export function SignalIntegrityViewer({
@@ -48,6 +52,11 @@ export function SignalIntegrityViewer({
   className = "",
 }: SignalIntegrityViewerProps): React.JSX.Element {
   const id = useId()
+  const containerRef = useRef<HTMLDivElement>(null)
+  const containerHeight = useContainerHeight({
+    containerRef,
+    initialHeight: height,
+  })
   const channels = useMemo(
     () =>
       circuitJson.filter(
@@ -56,8 +65,10 @@ export function SignalIntegrityViewer({
       ),
     [circuitJson],
   )
-  const [localChannelId, setLocalChannelId] = useState<string>()
+  const [localChannelId, setLocalChannelId] =
+    useState<SignalIntegrityChannelId>()
   const [localSectionId, setLocalSectionId] = useState<string>()
+  const [localEyeId, setLocalEyeId] = useState<string>()
   const [geometryView, setGeometryView] = useState(initialGeometryView)
   const [resultView, setResultView] = useState(initialResultView)
   const activeChannelId =
@@ -86,24 +97,36 @@ export function SignalIntegrityViewer({
     () => (channel ? channelCircuit({ circuitJson, channel }) : []),
     [circuitJson, channel],
   )
-  const eye =
+  const eyes =
     channel && isSwitchingChannel(channel)
-      ? getSimulationOptions(plottedCircuit).find(
+      ? (getSimulationOptions(plottedCircuit).find(
           (option) => option.kind === "channel",
-        )?.eyes[0]
-      : undefined
+        )?.eyes ?? [])
+      : []
+  const eye = eyes.find((entry) => entry.id === localEyeId) ?? eyes[0]
   const activeResultView = resultView === "eye" && eye ? "eye" : "waveform"
-  const diagramHeight = Math.max(180, Math.min(geometryHeight, height - 180))
+  const diagramHeight = Math.min(
+    geometryHeight,
+    Math.max(MIN_GEOMETRY_HEIGHT, containerHeight - MIN_RESULTS_HEIGHT),
+  )
   if (!channel)
     return (
-      <p className="simv-si-empty" role="status">
-        {channelId
-          ? "Selected channel was not found."
-          : "No PCB channel simulations found."}
-      </p>
+      <div
+        ref={containerRef}
+        className={`simv-si ${className}`}
+        style={{ height, ...containerStyle }}
+      >
+        <style>{signalIntegrityStyles}</style>
+        <p className="simv-si-empty" role="status">
+          {channelId
+            ? "Selected channel was not found."
+            : "No PCB channel simulations found."}
+        </p>
+      </div>
     )
   return (
     <div
+      ref={containerRef}
       className={`simv-si ${className}`}
       style={{ height, ...containerStyle }}
       aria-label="Signal integrity inspection"
@@ -123,6 +146,7 @@ export function SignalIntegrityViewer({
                 onClick={() => {
                   setLocalChannelId(entryId)
                   setLocalSectionId(undefined)
+                  setLocalEyeId(undefined)
                   onChannelChange?.(entryId)
                 }}
               >
@@ -192,7 +216,6 @@ export function SignalIntegrityViewer({
               <SignalIntegrityBoard
                 circuitJson={circuitJson}
                 selectedSection={section}
-                height={diagramHeight - 40}
               />
             ) : section ? (
               <SignalIntegrityCrossSection section={section} />
@@ -229,6 +252,20 @@ export function SignalIntegrityViewer({
                 </button>
               ))}
             </div>
+            {activeResultView === "eye" && eyes.length > 1 && (
+              <select
+                className="simv-si-eye-select"
+                aria-label="Eye diagram"
+                value={eye?.id}
+                onChange={(event) => setLocalEyeId(event.target.value)}
+              >
+                {eyes.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.name}
+                  </option>
+                ))}
+              </select>
+            )}
             <span className="simv-si-only-channel">{channel.name}</span>
           </div>
           <div
@@ -245,7 +282,7 @@ export function SignalIntegrityViewer({
               }
               eyeDiagramId={activeResultView === "eye" ? eye?.id : ""}
               hideControls
-              height={height - diagramHeight - 40}
+              height={containerHeight - diagramHeight - 40}
               containerStyle={{ height: "100%", minHeight: 220 }}
             />
           </div>

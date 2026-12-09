@@ -34,7 +34,7 @@ Install a released version with `bun add https://jscdn.tscircuit.com/@tscircuit/
 
 ## Signal integrity inspection
 
-The optional `SignalIntegrityViewer` coordinates a PCB view, physical cross-sections, and the existing waveform/eye plots around a selected channel. Install `@tscircuit/pcb-viewer` to use its board view.
+The optional `SignalIntegrityViewer` coordinates a PCB view, physical cross-sections, and the existing waveform/eye plots around a selected channel. Install `@tscircuit/pcb-viewer` when using the `/signal-integrity` entrypoint. Ordinary chart and data imports do not require it.
 
 ```tsx
 import { SignalIntegrityViewer } from "@tscircuit/simulation-charts-viewer/signal-integrity"
