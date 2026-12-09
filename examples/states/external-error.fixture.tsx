@@ -1,7 +1,7 @@
-import { SimulationViewer } from "lib"
+import { SimulationChartsViewer } from "lib"
 
 export default () => (
-  <SimulationViewer
+  <SimulationChartsViewer
     circuitJson={[]}
     error="Simulation failed to converge."
     containerStyle={{ height: "100%" }}

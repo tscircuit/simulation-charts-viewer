@@ -1,8 +1,8 @@
 import { channelCircuit } from "examples/data/channel-eye"
-import { SimulationViewer } from "lib"
+import { SimulationChartsViewer } from "lib"
 
 export default () => (
-  <SimulationViewer
+  <SimulationChartsViewer
     circuitJson={channelCircuit}
     containerStyle={{ height: "100%" }}
   />

@@ -1,8 +1,8 @@
 import { mixedTransientCircuit } from "examples/data/circuit-to-svg"
-import { SimulationViewer } from "lib"
+import { SimulationChartsViewer } from "lib"
 
 export default () => (
-  <SimulationViewer
+  <SimulationChartsViewer
     circuitJson={mixedTransientCircuit}
     hideGrid
     containerStyle={{ height: "100%" }}

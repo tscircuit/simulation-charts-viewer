@@ -1,5 +1,5 @@
 import { mixedTransientCircuit } from "examples/data/circuit-to-svg"
-import { SimulationViewer } from "lib"
+import { SimulationChartsViewer } from "lib"
 
 const circuitJson = mixedTransientCircuit.map((record) =>
   record.type === "simulation_transient_voltage_graph"
@@ -8,7 +8,7 @@ const circuitJson = mixedTransientCircuit.map((record) =>
 )
 
 export default () => (
-  <SimulationViewer
+  <SimulationChartsViewer
     circuitJson={circuitJson}
     containerStyle={{ height: "100%" }}
   />

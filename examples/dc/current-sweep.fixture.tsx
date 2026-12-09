@@ -1,8 +1,8 @@
 import { dcCurrentSweepCircuitJson } from "examples/data/circuit-to-svg/non-transient"
-import { SimulationViewer } from "lib"
+import { SimulationChartsViewer } from "lib"
 
 export default () => (
-  <SimulationViewer
+  <SimulationChartsViewer
     circuitJson={dcCurrentSweepCircuitJson}
     containerStyle={{ height: "100%" }}
   />

@@ -1,8 +1,8 @@
 import { nonzeroStartCircuit } from "examples/data/circuit-to-svg/transient"
-import { SimulationViewer } from "lib"
+import { SimulationChartsViewer } from "lib"
 
 export default () => (
-  <SimulationViewer
+  <SimulationChartsViewer
     circuitJson={nonzeroStartCircuit}
     containerStyle={{ height: "100%" }}
   />

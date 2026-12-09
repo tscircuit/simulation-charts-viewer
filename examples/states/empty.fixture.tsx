@@ -1,5 +1,8 @@
-import { SimulationViewer } from "lib"
+import { SimulationChartsViewer } from "lib"
 
 export default () => (
-  <SimulationViewer circuitJson={[]} containerStyle={{ height: "100%" }} />
+  <SimulationChartsViewer
+    circuitJson={[]}
+    containerStyle={{ height: "100%" }}
+  />
 )

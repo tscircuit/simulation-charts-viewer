@@ -1,7 +1,7 @@
 import { multipleSimulations } from "examples/data/circuit-to-svg"
 import {
   type AcSweepDisplay,
-  SimulationViewer,
+  SimulationChartsViewer,
   getSimulationOptions,
 } from "lib"
 import { useState } from "react"
@@ -53,7 +53,7 @@ export default function ControlledSelectionFixture() {
           </select>
         )}
       </div>
-      <SimulationViewer
+      <SimulationChartsViewer
         circuitJson={multipleSimulations}
         simulationExperimentId={simulationId}
         acSweepView={acView}

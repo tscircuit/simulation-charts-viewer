@@ -6,7 +6,7 @@ import {
   scopeCircuit,
 } from "../examples/data/circuit-to-svg/transient"
 import {
-  SimulationViewer,
+  SimulationChartsViewer,
   getSimulationOptions,
   getSimulationResult,
 } from "../lib"
@@ -58,7 +58,7 @@ for (const fixture of upstreamCases) {
       if (simulationResult.kind !== "ac_sweep") break
     }
     const html = renderToStaticMarkup(
-      <SimulationViewer circuitJson={circuitJson} />,
+      <SimulationChartsViewer circuitJson={circuitJson} />,
     )
     expect(html).toMatch(/<svg|DC operating points/)
     expect(html).not.toMatch(/Unable to display simulation|No recorded results/)
