@@ -63,7 +63,7 @@ function HostControlledFixture({
 }: { fixture: SignalIntegrityFixture }) {
   const [channelId, setChannelId] = useState(fixture.sections[0]!.channelId)
   const [sectionId, setSectionId] = useState(fixture.sections[0]!.id)
-  const [height, setHeight] = useState(420)
+  const [height, setHeight] = useState(640)
   const channelSections = fixture.sections.filter(
     (section) => section.channelId === channelId,
   )
