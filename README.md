@@ -1,11 +1,11 @@
-# @tscircuit/simulation-viewer
+# @tscircuit/simulation-charts-viewer
 
 A React viewer for saved Circuit JSON simulation results. Interactive plots render as native SVG; `circuit-to-svg` handles static graph exports.
 
 ```tsx
-import { SimulationViewer } from "@tscircuit/simulation-viewer"
+import { SimulationChartsViewer } from "@tscircuit/simulation-charts-viewer"
 
-<SimulationViewer
+<SimulationChartsViewer
   circuitJson={circuitJson}
   containerStyle={{ height: 600 }}
 />
@@ -28,9 +28,9 @@ The host owns application navigation, file loading, borders, and export actions.
 | `width`, `height`, `plotHeight` | Pixel dimensions; height defaults to 500. |
 | `containerStyle`, `className` | Host sizing and styling. |
 
-The React-free `@tscircuit/simulation-viewer/data` entrypoint exports `getSimulationOptions`, `getSimulationResult`, `getChannelSimulationResult`, `getEyeDiagramResult`, and `toSimulationCsv`. CSV preserves original samples and physical units.
+The React-free `@tscircuit/simulation-charts-viewer/data` entrypoint exports `getSimulationOptions`, `getSimulationResult`, `getChannelSimulationResult`, `getEyeDiagramResult`, and `toSimulationCsv`. CSV preserves original samples and physical units.
 
-Install a released version with `bun add https://jscdn.tscircuit.com/@tscircuit/simulation-viewer/VERSION.tgz`. The host supplies React 18.2 or 19 and `circuit-json`.
+Install a released version with `bun add https://jscdn.tscircuit.com/@tscircuit/simulation-charts-viewer/VERSION.tgz`. The host supplies React 18.2 or 19 and `circuit-json`.
 
 ## Development
 

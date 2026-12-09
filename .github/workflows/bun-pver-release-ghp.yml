@@ -44,8 +44,8 @@ jobs:
       - name: Verify public CDN package
         run: |
           viewer_version=$(bun -p "require('./package.json').version")
-          viewer_package_url="https://jscdn.tscircuit.com/@tscircuit/simulation-viewer/$viewer_version"
-          curl --fail --retry 12 --retry-all-errors --retry-delay 10 "$viewer_package_url/package.json" -o /tmp/simulation-viewer-published.json
-          curl --fail --retry 12 --retry-all-errors --retry-delay 10 "$viewer_package_url.tgz" -o /tmp/simulation-viewer.tgz
-          bun -e 'const local = require("./package.json"); const published = require("/tmp/simulation-viewer-published.json"); if (published.name !== local.name || published.version !== local.version) throw new Error("CDN package mismatch")'
-          printf 'Released @tscircuit/simulation-viewer@%s\n\n%s.tgz\n' "$viewer_version" "$viewer_package_url" >> "$GITHUB_STEP_SUMMARY"
+          viewer_package_url="https://jscdn.tscircuit.com/@tscircuit/simulation-charts-viewer/$viewer_version"
+          curl --fail --retry 12 --retry-all-errors --retry-delay 10 "$viewer_package_url/package.json" -o /tmp/simulation-charts-viewer-published.json
+          curl --fail --retry 12 --retry-all-errors --retry-delay 10 "$viewer_package_url.tgz" -o /tmp/simulation-charts-viewer.tgz
+          bun -e 'const local = require("./package.json"); const published = require("/tmp/simulation-charts-viewer-published.json"); if (published.name !== local.name || published.version !== local.version) throw new Error("CDN package mismatch")'
+          printf 'Released @tscircuit/simulation-charts-viewer@%s\n\n%s.tgz\n' "$viewer_version" "$viewer_package_url" >> "$GITHUB_STEP_SUMMARY"

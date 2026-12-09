@@ -1,5 +1,5 @@
 import { mixedTransientCircuit } from "examples/data/circuit-to-svg"
-import { type SimulationCircuitJson, SimulationViewer } from "lib"
+import { type SimulationCircuitJson, SimulationChartsViewer } from "lib"
 import { useState } from "react"
 
 export default function FileInputFixture() {
@@ -45,7 +45,7 @@ export default function FileInputFixture() {
           }}
         />
       </label>
-      <SimulationViewer
+      <SimulationChartsViewer
         circuitJson={circuitJson}
         error={error}
         containerStyle={{ height: "calc(100% - 40px)" }}

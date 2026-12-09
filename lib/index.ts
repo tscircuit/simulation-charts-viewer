@@ -1,8 +1,8 @@
 export {
-  SimulationViewer,
-  type SimulationViewerProps,
+  SimulationChartsViewer,
+  type SimulationChartsViewerProps,
   type AcSweepDisplay,
-} from "./components/SimulationViewer"
+} from "./components/SimulationChartsViewer"
 export {
   getSimulationOptions,
   getSimulationResult,

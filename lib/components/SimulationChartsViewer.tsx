@@ -13,10 +13,10 @@ import type {
   SimulationResult,
 } from "../data/types"
 import { SimulationResults } from "./SimulationResults"
-import { styles } from "./simulation-viewer-styles"
+import { styles } from "./simulation-charts-viewer-styles"
 
 export type AcSweepDisplay = AcSweepView | "both"
-export interface SimulationViewerProps {
+export interface SimulationChartsViewerProps {
   circuitJson: SimulationCircuitJson
   simulationExperimentId?: string
   onSimulationChange?: (simulationExperimentId: string) => void
@@ -39,7 +39,7 @@ type RenderResult =
   | { simulationResults: SimulationResult[]; error?: never }
   | { error: string; simulationResults?: never }
 
-export function SimulationViewer({
+export function SimulationChartsViewer({
   circuitJson,
   simulationExperimentId,
   onSimulationChange,
@@ -56,7 +56,7 @@ export function SimulationViewer({
   plotHeight,
   className = "",
   containerStyle,
-}: SimulationViewerProps): React.JSX.Element {
+}: SimulationChartsViewerProps): React.JSX.Element {
   const options = useMemo(
     () => getSimulationOptions(circuitJson),
     [circuitJson],
@@ -213,7 +213,7 @@ export function SimulationViewer({
     <div
       className={`simv ${className}`}
       style={{ width: width ?? "100%", height, ...containerStyle }}
-      aria-label="Simulation viewer"
+      aria-label="Simulation charts viewer"
       aria-busy={isLoading}
     >
       <style>{styles}</style>

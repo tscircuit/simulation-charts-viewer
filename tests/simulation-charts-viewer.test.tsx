@@ -7,7 +7,7 @@ import {
   mixedTransientCircuit,
   multipleSimulations,
 } from "../examples/data/circuit-to-svg"
-import { SimulationViewer } from "../lib"
+import { SimulationChartsViewer } from "../lib"
 import { formatSampleReading } from "../lib/utils/measurements"
 
 test("compact measurement labels normalize prefix boundaries and degree symbols", () => {
@@ -18,7 +18,7 @@ test("compact measurement labels normalize prefix boundaries and degree symbols"
 
 test("server rendering produces native charts and no image/transform navigation", () => {
   const html = renderToStaticMarkup(
-    <SimulationViewer circuitJson={mixedTransientCircuit} />,
+    <SimulationChartsViewer circuitJson={mixedTransientCircuit} />,
   )
   expect(html).toMatch(/<svg/)
   expect(html).toMatch(/Voltage versus Time/)
@@ -28,18 +28,18 @@ test("server rendering produces native charts and no image/transform navigation"
 
 test("loading, absent experiments, pending results and render errors have distinct states", () => {
   expect(
-    renderToStaticMarkup(<SimulationViewer circuitJson={[]} isLoading />),
+    renderToStaticMarkup(<SimulationChartsViewer circuitJson={[]} isLoading />),
   ).toMatch(/Running simulation/)
-  expect(renderToStaticMarkup(<SimulationViewer circuitJson={[]} />)).toMatch(
-    /No simulation found/,
-  )
+  expect(
+    renderToStaticMarkup(<SimulationChartsViewer circuitJson={[]} />),
+  ).toMatch(/No simulation found/)
   expect(
     renderToStaticMarkup(
-      <SimulationViewer circuitJson={[mixedTransientCircuit[0]!]} />,
+      <SimulationChartsViewer circuitJson={[mixedTransientCircuit[0]!]} />,
     ),
   ).toMatch(/No recorded results/)
   const error = renderToStaticMarkup(
-    <SimulationViewer
+    <SimulationChartsViewer
       circuitJson={mixedTransientCircuit}
       simulationExperimentId="missing"
     />,
@@ -51,7 +51,7 @@ test("loading, absent experiments, pending results and render errors have distin
 
 test("DC operating points render as a measurement table", () => {
   const html = renderToStaticMarkup(
-    <SimulationViewer circuitJson={dcOperatingPointCircuitJson} />,
+    <SimulationChartsViewer circuitJson={dcOperatingPointCircuitJson} />,
   )
   expect(html).toMatch(/DC operating points/)
   expect(html).toMatch(/3.3 V/)
@@ -61,12 +61,12 @@ test("DC operating points render as a measurement table", () => {
 
 test("AC defaults to linked magnitude and phase, with a controlled single-pane option", () => {
   const both = renderToStaticMarkup(
-    <SimulationViewer circuitJson={acDecadeSweepCircuitJson} />,
+    <SimulationChartsViewer circuitJson={acDecadeSweepCircuitJson} />,
   )
   expect(both).toMatch(/Voltage versus Frequency/)
   expect(both).toMatch(/Phase versus Frequency/)
   const phase = renderToStaticMarkup(
-    <SimulationViewer
+    <SimulationChartsViewer
       circuitJson={acDecadeSweepCircuitJson}
       acSweepView="phase"
     />,
@@ -77,7 +77,7 @@ test("AC defaults to linked magnitude and phase, with a controlled single-pane o
 
 test("hosts can render controlled results without selectors or application chrome", () => {
   const html = renderToStaticMarkup(
-    <SimulationViewer
+    <SimulationChartsViewer
       circuitJson={multipleSimulations}
       simulationExperimentId="simulation_experiment_ac_decade_sweep"
       acSweepView="phase"
@@ -96,7 +96,7 @@ test("hosts can render controlled results without selectors or application chrom
 
 test("a host can select an eye without displaying result controls", () => {
   const html = renderToStaticMarkup(
-    <SimulationViewer
+    <SimulationChartsViewer
       circuitJson={channelCircuit}
       eyeDiagramId="receiver-eye"
       hideControls
@@ -112,8 +112,8 @@ test("a host can select an eye without displaying result controls", () => {
 test("multiple server-rendered viewers have unique clipping identifiers", () => {
   const html = renderToStaticMarkup(
     <>
-      <SimulationViewer circuitJson={mixedTransientCircuit} />
-      <SimulationViewer circuitJson={mixedTransientCircuit} />
+      <SimulationChartsViewer circuitJson={mixedTransientCircuit} />
+      <SimulationChartsViewer circuitJson={mixedTransientCircuit} />
     </>,
   )
   const ids = [...html.matchAll(/<clipPath id="([^"]+)"/g)].map(

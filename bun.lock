@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "@tscircuit/simulation-viewer",
+      "name": "@tscircuit/simulation-charts-viewer",
       "dependencies": {
         "transformation-matrix": "^3.1.0",
       },

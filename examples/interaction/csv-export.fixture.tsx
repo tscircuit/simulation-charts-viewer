@@ -1,7 +1,7 @@
 import { createLargeCircuit } from "examples/data/circuit-to-svg/large-recording"
 import {
   type SimulationCircuitJson,
-  SimulationViewer,
+  SimulationChartsViewer,
   getSimulationResult,
   toSimulationCsv,
 } from "lib"
@@ -36,7 +36,7 @@ export default function CsvExportFixture() {
           Export raw samples
         </button>
       </div>
-      <SimulationViewer
+      <SimulationChartsViewer
         circuitJson={circuitJson}
         containerStyle={{ height: "calc(100% - 40px)" }}
       />

@@ -1,8 +1,8 @@
 import { parameterTransientCircuitJson } from "examples/data/circuit-to-svg/non-transient"
-import { SimulationViewer } from "lib"
+import { SimulationChartsViewer } from "lib"
 
 export default () => (
-  <SimulationViewer
+  <SimulationChartsViewer
     circuitJson={parameterTransientCircuitJson}
     containerStyle={{ height: "100%" }}
   />

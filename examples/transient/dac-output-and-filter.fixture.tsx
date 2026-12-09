@@ -1,8 +1,8 @@
 import { dacCircuit } from "examples/data/circuit-to-svg/transient"
-import { SimulationViewer } from "lib"
+import { SimulationChartsViewer } from "lib"
 
 export default () => (
-  <SimulationViewer
+  <SimulationChartsViewer
     circuitJson={dacCircuit}
     containerStyle={{ height: "100%" }}
   />

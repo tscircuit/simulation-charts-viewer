@@ -4,7 +4,9 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
 const packageDirectory = resolve(import.meta.dir, "..")
-const directory = await mkdtemp(join(tmpdir(), "simulation-viewer-package-"))
+const directory = await mkdtemp(
+  join(tmpdir(), "simulation-charts-viewer-package-"),
+)
 const packageJson = await Bun.file(
   join(packageDirectory, "package.json"),
 ).json()
@@ -24,7 +26,10 @@ try {
     name.endsWith(".tgz"),
   )
   assert.ok(archive, "bun pm pack did not produce an archive")
-  const target = join(directory, "node_modules/@tscircuit/simulation-viewer")
+  const target = join(
+    directory,
+    "node_modules/@tscircuit/simulation-charts-viewer",
+  )
   await mkdir(target, { recursive: true })
   run([
     "tar",
@@ -53,10 +58,10 @@ try {
       String.raw`
     import assert from 'node:assert/strict';
     import {createRequire} from 'node:module';
-    import {getSimulationOptions,getSimulationResult} from '@tscircuit/simulation-viewer/data';
+    import {getSimulationOptions,getSimulationResult} from '@tscircuit/simulation-charts-viewer/data';
     const require=createRequire(import.meta.url);
-    assert.match(require.resolve('@tscircuit/simulation-viewer'),/dist\/index\.js$/);
-    assert.match(require.resolve('@tscircuit/simulation-viewer/data'),/dist\/data\/index\.js$/);
+    assert.match(require.resolve('@tscircuit/simulation-charts-viewer'),/dist\/index\.js$/);
+    assert.match(require.resolve('@tscircuit/simulation-charts-viewer/data'),/dist\/data\/index\.js$/);
     assert.deepEqual(getSimulationOptions([]),[]);
     assert.throws(()=>getSimulationResult({circuitJson:[],simulationExperimentId:'missing'}));
   `,
@@ -70,7 +75,7 @@ try {
       private: true,
       type: "module",
       dependencies: {
-        "@tscircuit/simulation-viewer": `file:./${archive}`,
+        "@tscircuit/simulation-charts-viewer": `file:./${archive}`,
         react: packageJson.devDependencies.react,
         "react-dom": packageJson.devDependencies["react-dom"],
         "circuit-json": packageJson.devDependencies["circuit-json"],
@@ -90,8 +95,8 @@ try {
     import assert from 'node:assert/strict';
     import React from 'react';
     import {renderToStaticMarkup} from 'react-dom/server';
-    import {SimulationViewer} from '@tscircuit/simulation-viewer';
-    assert.match(renderToStaticMarkup(React.createElement(SimulationViewer,{circuitJson:[]})),/No simulation found/);
+    import {SimulationChartsViewer} from '@tscircuit/simulation-charts-viewer';
+    assert.match(renderToStaticMarkup(React.createElement(SimulationChartsViewer,{circuitJson:[]})),/No simulation found/);
   `,
     ],
     directory,
@@ -99,10 +104,10 @@ try {
   await writeFile(
     join(directory, "consume.tsx"),
     `
-    import {SimulationViewer,type SimulationViewerProps} from '@tscircuit/simulation-viewer';
-    import {getSimulationResult} from '@tscircuit/simulation-viewer/data';
-    const props:SimulationViewerProps={circuitJson:[],hideControls:true};
-    const viewer=<SimulationViewer {...props}/>;
+    import {SimulationChartsViewer,type SimulationChartsViewerProps} from '@tscircuit/simulation-charts-viewer';
+    import {getSimulationResult} from '@tscircuit/simulation-charts-viewer/data';
+    const props:SimulationChartsViewerProps={circuitJson:[],hideControls:true};
+    const viewer=<SimulationChartsViewer {...props}/>;
     void viewer;void getSimulationResult;
   `,
   )
