@@ -82,6 +82,8 @@ test("host selection, callbacks and percentage heights stay in sync", async ({
     name: "Selected section properties",
   })
   const channels = page.getByRole("group", { name: "Channels", exact: true })
+  await expect(viewer).toHaveCSS("height", "640px")
+  await page.getByRole("button", { name: "Resize host", exact: true }).click()
   await expect(viewer).toHaveCSS("height", "420px")
   const sectionPanel = page.locator(".simv-si-section")
   await expect(
@@ -131,6 +133,14 @@ test("host selection, callbacks and percentage heights stay in sync", async ({
   ).toBeVisible()
   await page.getByRole("button", { name: "Resize host", exact: true }).click()
   await expect(viewer).toHaveCSS("height", "640px")
+  await expect
+    .poll(() =>
+      page
+        .locator(".simv-plot svg text")
+        .last()
+        .evaluate((element) => element.getBoundingClientRect().height),
+    )
+    .toBeGreaterThanOrEqual(10)
   await expect
     .poll(
       async () =>
