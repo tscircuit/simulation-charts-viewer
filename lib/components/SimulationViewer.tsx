@@ -1,5 +1,9 @@
 import { type CSSProperties, type ReactNode, useMemo, useState } from "react"
 import {
+  getChannelSimulationResult,
+  getEyeDiagramResult,
+} from "../data/channel-results"
+import {
   getSimulationOptions,
   getSimulationResult,
 } from "../data/get-simulation-result"
@@ -20,6 +24,8 @@ export interface SimulationViewerProps {
   onAcSweepViewChange?: (view: AcSweepDisplay) => void
   hideControls?: boolean
   hideGrid?: boolean
+  eyeDiagramId?: string
+  onEyeDiagramChange?: (eyeDiagramId: string) => void
   isLoading?: boolean
   error?: string | null
   width?: number
@@ -41,6 +47,8 @@ export function SimulationViewer({
   onAcSweepViewChange,
   hideControls = false,
   hideGrid = false,
+  eyeDiagramId,
+  onEyeDiagramChange,
   isLoading = false,
   error,
   width,
@@ -54,6 +62,10 @@ export function SimulationViewer({
     [circuitJson],
   )
   const [selectedId, setSelectedId] = useState<string>()
+  const [selectedEye, setSelectedEye] = useState<{
+    simulationId: string
+    eyeId: string
+  }>()
   const [localAcView, setLocalAcView] = useState<AcSweepDisplay>("both")
   const acView = controlledAcView ?? localAcView
   const activeId =
@@ -62,15 +74,30 @@ export function SimulationViewer({
       ? selectedId
       : options[0]?.id)
   const active = options.find((option) => option.id === activeId)
+  const eyeId =
+    eyeDiagramId ??
+    (selectedEye &&
+    selectedEye.simulationId === activeId &&
+    active?.eyes.some((eye) => eye.id === selectedEye.eyeId)
+      ? selectedEye.eyeId
+      : "")
   const result = useMemo((): RenderResult | undefined => {
     if (!activeId || isLoading || error) return undefined
     try {
       if (!active) throw new Error(`Simulation "${activeId}" was not found`)
-      const simulationResult = getSimulationResult({
-        circuitJson,
-        simulationExperimentId: activeId,
-        acSweepView: acView === "both" ? "magnitude" : acView,
-      })
+      if (eyeId && !active.eyes.some((eye) => eye.id === eyeId))
+        throw new Error(
+          `Eye diagram "${eyeId}" was not found in simulation "${activeId}"`,
+        )
+      const simulationResult = eyeId
+        ? getEyeDiagramResult({ circuitJson, eyeDiagramId: eyeId })
+        : active.kind === "channel"
+          ? getChannelSimulationResult({ circuitJson, simulationId: activeId })
+          : getSimulationResult({
+              circuitJson,
+              simulationExperimentId: activeId,
+              acSweepView: acView === "both" ? "magnitude" : acView,
+            })
       const simulationResults = [simulationResult]
       if (simulationResult.kind === "ac_sweep" && acView === "both")
         simulationResults.push(
@@ -84,7 +111,7 @@ export function SimulationViewer({
     } catch (cause) {
       return { error: cause instanceof Error ? cause.message : String(cause) }
     }
-  }, [circuitJson, activeId, active, acView, isLoading, error])
+  }, [circuitJson, activeId, active, eyeId, acView, isLoading, error])
   const simulationResult = result?.simulationResults?.[0]
   const renderError = error ?? result?.error
   const selectors = active && (
@@ -96,6 +123,7 @@ export function SimulationViewer({
           title={active.name}
           onChange={(event) => {
             setSelectedId(event.target.value)
+            setSelectedEye(undefined)
             onSimulationChange?.(event.target.value)
           }}
         >
@@ -111,6 +139,26 @@ export function SimulationViewer({
           ))}
         </select>
       ) : null}
+      {active.eyes.length > 0 && (
+        <select
+          aria-label="Result"
+          value={eyeId}
+          onChange={(event) => {
+            setSelectedEye({
+              simulationId: active.id,
+              eyeId: event.target.value,
+            })
+            onEyeDiagramChange?.(event.target.value)
+          }}
+        >
+          <option value="">Waveforms</option>
+          {active.eyes.map((eye) => (
+            <option key={eye.id} value={eye.id}>
+              {eye.name}
+            </option>
+          ))}
+        </select>
+      )}
       {simulationResult?.kind === "ac_sweep" && (
         <select
           className="simv-ac-view"
@@ -150,7 +198,9 @@ export function SimulationViewer({
     )
   else if (
     !simulationResult ||
-    (!simulationResult.series.some((series) => series.points.length > 0) &&
+    (!simulationResult.series.some((series) =>
+      (series.windows ?? [series.points]).some((points) => points.length > 0),
+    ) &&
       simulationResult.operatingPoints.length === 0)
   )
     message = (
@@ -169,12 +219,14 @@ export function SimulationViewer({
       <style>{styles}</style>
       {!hideControls &&
         active &&
-        (options.length > 1 || simulationResult?.kind === "ac_sweep") && (
+        (options.length > 1 ||
+          active.eyes.length > 0 ||
+          simulationResult?.kind === "ac_sweep") && (
           <div className="simv-selectors">{selectors}</div>
         )}
       {message ?? (
         <SimulationResults
-          key={activeId}
+          key={`${activeId}:${eyeId}`}
           simulationResults={result!.simulationResults!}
           plotHeight={plotHeight}
           showGrid={!hideGrid}

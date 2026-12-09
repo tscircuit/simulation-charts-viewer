@@ -52,10 +52,27 @@ export function getSimulationOptions(
         {
           id: element.simulation_experiment_id,
           name: element.name,
+          kind: "spice",
+          eyes: [],
         },
       ]
     }
-    return []
+    if (element.type !== "simulation_pcb_transient_channel_simulation")
+      return []
+    const id = element.simulation_pcb_transient_channel_simulation_id
+    return [
+      {
+        id,
+        name: element.name ?? "Channel simulation",
+        kind: "channel",
+        eyes: circuitJson.flatMap((eye) =>
+          eye.type === "simulation_eye_diagram" &&
+          eye.simulation_pcb_transient_channel_simulation_id === id
+            ? [{ id: eye.simulation_eye_diagram_id, name: eye.name }]
+            : [],
+        ),
+      },
+    ]
   })
 }
 

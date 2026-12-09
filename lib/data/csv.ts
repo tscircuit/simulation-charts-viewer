@@ -17,12 +17,22 @@ export function toSimulationCsv(simulationResult: SimulationResult): string {
         ]),
       ]
     : [
-        ["signal", simulationResult.xAxis.label, "x_unit", "value", "unit"],
+        [
+          "signal",
+          simulationResult.kind === "eye"
+            ? "Recorded time"
+            : simulationResult.xAxis.label,
+          "x_unit",
+          "value",
+          "unit",
+        ],
         ...simulationResult.series.flatMap((series) =>
           series.points.map((point) => [
             series.label,
             point.x,
-            simulationResult.xAxis.unit,
+            simulationResult.kind === "eye"
+              ? "ms"
+              : simulationResult.xAxis.unit,
             point.y,
             series.unit,
           ]),

@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
 import { renderToStaticMarkup } from "react-dom/server"
+import { channelCircuit } from "../examples/data/channel-eye"
 import {
   acDecadeSweepCircuitJson,
   dcOperatingPointCircuitJson,
@@ -91,6 +92,21 @@ test("hosts can render controlled results without selectors or application chrom
   )
   expect([...html.matchAll(/<svg /g)].length).toBe(1)
   expect(html).toMatch(/height:300px/)
+})
+
+test("a host can select an eye without displaying result controls", () => {
+  const html = renderToStaticMarkup(
+    <SimulationViewer
+      circuitJson={channelCircuit}
+      eyeDiagramId="receiver-eye"
+      hideControls
+    />,
+  )
+  expect(html).toMatch(/42 eye windows/)
+  expect(html).not.toMatch(/<select/)
+  expect(
+    [...html.matchAll(/data-series-id="receiver-recording"/g)].length,
+  ).toBe(42)
 })
 
 test("multiple server-rendered viewers have unique clipping identifiers", () => {

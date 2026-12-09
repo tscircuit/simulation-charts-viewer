@@ -14,8 +14,9 @@ export function* getAxisCoordinates(
   coordinate: "x" | "y",
 ): Generator<number> {
   for (const entry of series)
-    for (const point of entry.points)
-      yield coordinate === "x" ? point.x : getDisplayY(point, entry)
+    for (const path of entry.windows ?? [entry.points])
+      for (const point of path)
+        yield coordinate === "x" ? point.x : getDisplayY(point, entry)
 }
 
 export interface Axis {

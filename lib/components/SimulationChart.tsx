@@ -118,25 +118,29 @@ export function SimulationChart({
   }
   const paths = useMemo(
     () =>
-      series.map((entry) => ({
-        series: entry,
-        d: reduceSamples(entry.points, Math.max(1, right - left))
-          .map((point, index) => {
-            const x = project({
-              coordinate: point.x,
-              projection: xProjection,
+      series.flatMap((entry) =>
+        (entry.windows ?? [entry.points]).map((points, index) => ({
+          id: `${entry.id}-${index}`,
+          series: entry,
+          d: reduceSamples(points, Math.max(1, right - left))
+            .map((point, index) => {
+              const x = project({
+                coordinate: point.x,
+                projection: xProjection,
+              })
+              const y = project({
+                coordinate: getDisplayY(point, entry),
+                projection: yProjection,
+              })
+              return `${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`
             })
-            const y = project({
-              coordinate: getDisplayY(point, entry),
-              projection: yProjection,
-            })
-            return `${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`
-          })
-          .join(" "),
-        single: entry.points.length === 1 ? entry.points[0] : undefined,
-      })),
+            .join(" "),
+          single: points.length === 1 ? points[0] : undefined,
+        })),
+      ),
     [series, xProjection, yProjection, right, left],
   )
+  const allowCursor = pane.simulationResult.kind !== "eye"
 
   return (
     <section
@@ -146,7 +150,7 @@ export function SimulationChart({
     >
       <div className="simv-chart-heading">
         <h3>{pane.title}</h3>
-        {cursorX !== null && (
+        {allowCursor && cursorX !== null && (
           <div className="simv-coordinate-actions">
             <output
               className="simv-coordinate"
@@ -177,10 +181,10 @@ export function SimulationChart({
       >
         {pane.series.map((entry) => {
           const point =
-            cursorX !== null
+            cursorX !== null && allowCursor
               ? findNearestSample(entry.points, cursorX)
               : undefined
-          const description = `${entry.label} · ${entry.points.length.toLocaleString("en-US")} samples${entry.scope ? ` · ${formatSampleReading(entry.scope.unitsPerDiv, entry.unit)}/div · center ${formatSampleReading(entry.scope.center, entry.unit)} · offset ${entry.scope.offsetDivs} div` : ""}`
+          const description = `${entry.label} · ${entry.points.length.toLocaleString("en-US")} samples${entry.windows ? ` · ${entry.windows.length.toLocaleString("en-US")} eye windows` : ""}${entry.scope ? ` · ${formatSampleReading(entry.scope.unitsPerDiv, entry.unit)}/div · center ${formatSampleReading(entry.scope.center, entry.unit)} · offset ${entry.scope.offsetDivs} div` : ""}`
           return (
             <button
               type="button"
@@ -210,18 +214,21 @@ export function SimulationChart({
       <div
         ref={frameRef}
         className="simv-plot"
-        // biome-ignore lint/a11y/useSemanticElements: The plot is a sample inspector, not a form fieldset.
-        role="group"
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: The sample inspector handles keyboard navigation.
-        tabIndex={0}
         style={
           plotHeight !== undefined
             ? { height: Math.max(180, plotHeight), flex: "0 0 auto" }
             : undefined
         }
-        aria-label={`${pane.title} sample inspector. Click or tap to pin or move to a sample. Use left and right arrow keys; Enter to pin; Escape or Unpin to release.`}
+        tabIndex={allowCursor ? 0 : undefined}
+        role={allowCursor ? "group" : undefined}
+        aria-label={
+          allowCursor
+            ? `${pane.title} sample inspector. Click or tap to pin or move to a sample. Use left and right arrow keys; Enter to pin; Escape or Unpin to release.`
+            : undefined
+        }
         onKeyDown={(event) => {
           if (
+            !allowCursor ||
             ![
               "ArrowLeft",
               "ArrowRight",
@@ -243,6 +250,7 @@ export function SimulationChart({
           height="100%"
           viewBox={`0 0 ${width} ${height}`}
           onPointerMove={(event) =>
+            allowCursor &&
             onHover(
               getPointerCoordinate({
                 event,
@@ -254,6 +262,7 @@ export function SimulationChart({
           }
           onPointerLeave={() => onHover(null)}
           onClick={(event) =>
+            allowCursor &&
             onPlace(
               getPointerCoordinate({
                 event,
@@ -361,10 +370,10 @@ export function SimulationChart({
               : ""}
           </text>
           <g clipPath={`url(#${id}-plot)`}>
-            {paths.map(({ series: entry, d, single }) =>
+            {paths.map(({ id: pathId, series: entry, d, single }) =>
               single ? (
                 <circle
-                  key={entry.id}
+                  key={pathId}
                   cx={project({
                     coordinate: single.x,
                     projection: xProjection,
@@ -378,18 +387,18 @@ export function SimulationChart({
                 />
               ) : (
                 <path
-                  key={entry.id}
+                  key={pathId}
                   data-series-id={entry.id}
                   d={d}
                   fill="none"
                   stroke={entry.color}
-                  strokeWidth={1.6}
-                  opacity={1}
+                  strokeWidth={pane.simulationResult.kind === "eye" ? 1 : 1.6}
+                  opacity={pane.simulationResult.kind === "eye" ? 0.22 : 1}
                   vectorEffect="non-scaling-stroke"
                 />
               ),
             )}
-            {cursorX !== null && (
+            {allowCursor && cursorX !== null && (
               <SimulationCursor
                 cursorX={cursorX}
                 series={series}

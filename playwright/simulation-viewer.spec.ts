@@ -293,6 +293,22 @@ test("scope labels retain metadata and readouts use physical units", async ({
   ).toContainText("3.25 V")
 })
 
+test("eye results retain separate windows and original sample metadata", async ({
+  page,
+}) => {
+  const fixture = await openFixture(
+    page,
+    "examples/channel/receiver-eye.fixture.tsx",
+  )
+  await expect(
+    fixture.locator('path[data-series-id="receiver-recording"]'),
+  ).toHaveCount(42)
+  await expect(
+    fixture.getByRole("button", { name: /Toggle DQ0/ }),
+  ).toHaveAttribute("title", /2,001 samples · 42 eye windows/)
+  await expect(fixture.locator(".simv [data-cursor]")).toHaveCount(0)
+})
+
 test("CSV stays a host action and exports all 200,001 raw samples", async ({
   page,
 }) => {

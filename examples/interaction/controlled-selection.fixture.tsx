@@ -11,6 +11,12 @@ const simulations = getSimulationOptions(multipleSimulations)
 export default function ControlledSelectionFixture() {
   const [simulationId, setSimulationId] = useState(simulations[0]!.id)
   const [acView, setAcView] = useState<AcSweepDisplay>("both")
+  const isAcSimulation = multipleSimulations.some(
+    (element) =>
+      element.type === "simulation_experiment" &&
+      element.simulation_experiment_id === simulationId &&
+      element.experiment_type === "spice_ac_analysis",
+  )
   return (
     <>
       <div
@@ -33,15 +39,19 @@ export default function ControlledSelectionFixture() {
             </option>
           ))}
         </select>
-        <select
-          aria-label="Host AC view"
-          value={acView}
-          onChange={(event) => setAcView(event.target.value as AcSweepDisplay)}
-        >
-          <option value="both">Magnitude + phase</option>
-          <option value="magnitude">Magnitude</option>
-          <option value="phase">Phase</option>
-        </select>
+        {isAcSimulation && (
+          <select
+            aria-label="Host AC view"
+            value={acView}
+            onChange={(event) =>
+              setAcView(event.target.value as AcSweepDisplay)
+            }
+          >
+            <option value="both">Magnitude + phase</option>
+            <option value="magnitude">Magnitude</option>
+            <option value="phase">Phase</option>
+          </select>
+        )}
       </div>
       <SimulationViewer
         circuitJson={multipleSimulations}

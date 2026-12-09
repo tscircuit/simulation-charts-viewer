@@ -5,6 +5,7 @@ export type AcSweepView = "magnitude" | "phase"
 export type Sample = { x: number; y: number }
 export type Quantity = "voltage" | "current" | "phase"
 export type ChartPaneKind = Quantity | "scope"
+export type SimulationChannelId = string
 export type ScopeDisplay = {
   center: number
   offsetDivs: number
@@ -19,6 +20,8 @@ export interface SimulationSeries {
   unit: "V" | "A" | "°"
   /** Original values, without display reduction or scope scaling. */
   points: Sample[]
+  /** Separate complete two-UI windows for an eye. Never connect windows. */
+  windows?: Sample[][]
   scope?: ScopeDisplay
 }
 
@@ -33,7 +36,7 @@ export interface OperatingPoint {
 export interface SimulationResult {
   id: string
   name: string
-  kind: "transient" | "dc_sweep" | "ac_sweep" | "operating_point"
+  kind: "transient" | "dc_sweep" | "ac_sweep" | "operating_point" | "eye"
   xAxis: { label: string; unit: string; scale: "linear" | "log" }
   series: SimulationSeries[]
   operatingPoints: OperatingPoint[]
@@ -43,4 +46,6 @@ export interface SimulationResult {
 export interface SimulationOption {
   id: string
   name: string
+  kind: "spice" | "channel"
+  eyes: { id: string; name: string }[]
 }

@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
 import type { CircuitJson, SimulationTransientVoltageGraph } from "circuit-json"
+import { channelCircuit } from "../examples/data/channel-eye"
 import { createLargeCircuit } from "../examples/data/circuit-to-svg/large-recording"
 import {
   acDecadeSweepCircuitJson,
@@ -17,13 +18,19 @@ import {
   mixedScopeCircuit,
   mixedTransientCircuit,
 } from "../examples/data/circuit-to-svg/transient"
-import { getSimulationOptions, getSimulationResult } from "../lib/data"
+import {
+  getChannelSimulationResult,
+  getEyeDiagramResult,
+  getSimulationOptions,
+  getSimulationResult,
+} from "../lib/data"
 import {
   buildAxis,
   createAxisProjection,
   project,
   reduceSamples,
 } from "../lib/data/axes"
+import { foldEyeWindows } from "../lib/data/channel-results"
 import { formatMeasurement } from "../lib/data/format"
 import { getDisplayY } from "../lib/data/get-simulation-result"
 import { findNearestSample } from "../lib/utils/measurements"
@@ -32,6 +39,14 @@ const transientVoltageGraph = mixedTransientCircuit.find(
   (record): record is SimulationTransientVoltageGraph =>
     record.type === "simulation_transient_voltage_graph",
 )!
+
+function getChannelCircuitWithPattern(pattern: string): CircuitJson {
+  return channelCircuit.map((entry) =>
+    entry.type === "simulation_pcb_driver_receiver_channel"
+      ? { ...entry, pattern }
+      : entry,
+  )
+}
 
 test("reads adaptive transient timestamps and keeps voltage/current in physical units", () => {
   const circuit: CircuitJson = [
@@ -297,4 +312,129 @@ test("nonfinite complex inputs are rejected even when atan2 would produce a fini
       acSweepView: "phase",
     }),
   ).toThrow(/non-finite complex/)
+})
+
+test("eye folding preserves interior adaptive samples and interpolates only boundaries", () => {
+  const samples = [
+    { x: 0, y: 0 },
+    { x: 0.7, y: 7 },
+    { x: 1.1, y: 11 },
+    { x: 1.9, y: 19 },
+    { x: 2.2, y: 22 },
+    { x: 3.4, y: 34 },
+    { x: 4, y: 40 },
+  ]
+  const windows = foldEyeWindows(samples, {
+    unitIntervalMs: 1,
+    originMs: 0.25,
+    startMs: 0.25,
+    endMs: 3.9,
+  })
+  expect(windows.length).toBe(2)
+  expect(windows[0]![0]).toEqual({ x: 0, y: 2.5 })
+  expect(windows[0]!.at(-1)).toEqual({ x: 2, y: 22.5 })
+  expect(windows[0]!.some((point) => point.y === 19)).toBeTruthy()
+  expect(windows[1]!.some((point) => point.y === 22)).toBeTruthy()
+  expect(samples[3]!.x).toBe(1.9)
+})
+
+test("eye gates include only complete windows on the declared clock origin", () => {
+  const points = Array.from({ length: 101 }, (_, index) => ({
+    x: index / 10,
+    y: index,
+  }))
+  const windows = foldEyeWindows(points, {
+    unitIntervalMs: 1,
+    originMs: 0.5,
+    startMs: 2,
+    endMs: 6,
+  })
+  expect(windows.length).toBe(2)
+  expect(windows[0]![0]!.y).toBe(25)
+  expect(windows.at(-1)!.at(-1)!.y).toBe(55)
+  expect(() =>
+    foldEyeWindows(points, {
+      unitIntervalMs: 1,
+      originMs: 0,
+      startMs: 0,
+      endMs: 1,
+    }),
+  ).toThrow(/complete two-UI/)
+  expect(() =>
+    foldEyeWindows(points, {
+      unitIntervalMs: 0.001,
+      originMs: 0,
+      startMs: 0,
+      endMs: 10,
+      maxWindows: 10,
+    }),
+  ).toThrow(/limit/)
+})
+
+test("published channel and eye records resolve receivers and preserve the recording", () => {
+  const before = structuredClone(channelCircuit)
+  expect(getSimulationOptions(channelCircuit)[0]!.eyes[0]!.id).toBe(
+    "receiver-eye",
+  )
+  const simulationResult = getChannelSimulationResult({
+    circuitJson: channelCircuit,
+    simulationId: "channel-sim",
+  })
+  expect(simulationResult.series[0]!.points.length).toBe(2001)
+  const eye = getEyeDiagramResult({
+    circuitJson: channelCircuit,
+    eyeDiagramId: "receiver-eye",
+  })
+  expect(eye.series[0]!.windows!.length).toBe(42)
+  expect(eye.series[0]!.points.length).toBe(2001)
+  expect(channelCircuit).toEqual(before)
+})
+
+test("idle channels are skipped; switching literal patterns remain eligible for eyes", () => {
+  expect(
+    getEyeDiagramResult({
+      circuitJson: getChannelCircuitWithPattern("0000"),
+      eyeDiagramId: "receiver-eye",
+    }).series.length,
+  ).toBe(0)
+  expect(
+    getEyeDiagramResult({
+      circuitJson: getChannelCircuitWithPattern("1010"),
+      eyeDiagramId: "receiver-eye",
+    }).series.length,
+  ).toBe(1)
+})
+
+test("missing receiver recordings or invalid eye references fail explicitly", () => {
+  expect(() =>
+    getEyeDiagramResult({
+      circuitJson: channelCircuit.filter(
+        (entry) => entry.type !== "simulation_signal_waveform_result",
+      ),
+      eyeDiagramId: "receiver-eye",
+    }),
+  ).toThrow(/missing a receiver recording/)
+  expect(() =>
+    getEyeDiagramResult({
+      circuitJson: channelCircuit.map((entry) =>
+        entry.type === "simulation_eye_diagram"
+          ? {
+              ...entry,
+              simulation_pcb_driver_receiver_channel_ids: ["missing"],
+            }
+          : entry,
+      ),
+      eyeDiagramId: "receiver-eye",
+    }),
+  ).toThrow(/missing channel/)
+  expect(() =>
+    getChannelSimulationResult({
+      circuitJson: channelCircuit.map((entry) =>
+        entry.type === "simulation_signal_waveform_result"
+          ? { ...entry, source_port_id: "unknown" }
+          : entry,
+      ),
+      simulationId: "channel-sim",
+    }),
+  ).toThrow(/unknown channel endpoint/)
 })

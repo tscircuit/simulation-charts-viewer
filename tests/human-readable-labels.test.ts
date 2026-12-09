@@ -1,8 +1,9 @@
 import { expect, test } from "bun:test"
 import type { CircuitJson } from "circuit-json"
-import { getSimulationResult } from "../lib/data"
+import { channelCircuit } from "../examples/data/channel-eye"
+import { getChannelSimulationResult, getSimulationResult } from "../lib/data"
 
-test("unnamed traces use readable labels instead of internal IDs", () => {
+test("unnamed traces and channel endpoints use readable labels instead of internal IDs", () => {
   const circuitJson: CircuitJson = [
     {
       type: "simulation_experiment",
@@ -37,4 +38,9 @@ test("unnamed traces use readable labels instead of internal IDs", () => {
     "Voltage 1",
     "Current 2",
   ])
+  const channelResult = getChannelSimulationResult({
+    circuitJson: channelCircuit,
+    simulationId: "channel-sim",
+  })
+  expect(channelResult.series[0]!.label).toBe("DQ0 · receiver 1")
 })
