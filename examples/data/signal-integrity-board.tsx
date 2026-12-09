@@ -103,15 +103,18 @@ function ParallelBus(): React.JSX.Element {
       ))}
       <net name="GND" />
       <net name="VCC" />
-      {(["DQ0", "DQ1"] as const).map((pin) => (
-        <trace
-          key={pin}
-          from={`.TX > .${pin}`}
-          to={`.RX > .${pin}`}
-          pcbPath={[`.TX > .${pin}`, `.RX > .${pin}`]}
-          width={0.15}
-        />
-      ))}
+      <trace
+        from=".TX > .DQ0"
+        to=".RX > .DQ0"
+        pcbPath={[".TX > .DQ0", ".RX > .DQ0"]}
+        width={0.15}
+      />
+      <trace
+        from=".TX > .DQ1"
+        to=".RX > .DQ1"
+        pcbPath={[".TX > .DQ1", ".RX > .DQ1"]}
+        width={0.15}
+      />
       <copperpour
         name="Reference"
         connectsTo="net.GND"
@@ -152,6 +155,12 @@ function ParallelBus(): React.JSX.Element {
         name="Receiver eye"
         simulationRef="Parallel bus"
         startTime="5ns"
+        endTime="37.5ns"
+      />
+      <simulation.eyediagram
+        name="Late receiver eye"
+        simulationRef="Parallel bus"
+        startTime="20ns"
         endTime="37.5ns"
       />
     </board>

@@ -1,5 +1,6 @@
-import { lazy, Suspense, useMemo } from "react"
+import { lazy, Suspense, useMemo, useRef } from "react"
 import type { SimulationCircuitJson } from "../data/types"
+import { useContainerHeight } from "../utils/use-container-height"
 import type { SignalIntegritySection } from "./types"
 
 const PCBViewer = lazy(async () => {
@@ -11,36 +12,38 @@ const PCBViewer = lazy(async () => {
 export function SignalIntegrityBoard({
   circuitJson,
   selectedSection,
-  height,
 }: {
   circuitJson: SimulationCircuitJson
   selectedSection?: SignalIntegritySection
-  height: number
 }): React.JSX.Element {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const height = useContainerHeight({ containerRef, initialHeight: 320 })
   const boardCircuit = useMemo(() => [...circuitJson], [circuitJson])
   return (
-    <Suspense fallback={<p role="status">Loading board…</p>}>
-      <PCBViewer
-        circuitJson={boardCircuit}
-        renderer="canvas"
-        debugGraphics={
-          selectedSection
-            ? {
-                lines: [
-                  {
-                    points: [selectedSection.start, selectedSection.end],
-                    strokeColor: "#2563eb",
-                    strokeWidth: 0.24,
-                    layer: selectedSection.layer,
-                  },
-                ],
-              }
-            : undefined
-        }
-        height={height}
-        allowEditing={false}
-        clickToInteractEnabled={false}
-      />
-    </Suspense>
+    <div ref={containerRef} style={{ height: "100%" }}>
+      <Suspense fallback={<p role="status">Loading board…</p>}>
+        <PCBViewer
+          circuitJson={boardCircuit}
+          renderer="canvas"
+          debugGraphics={
+            selectedSection
+              ? {
+                  lines: [
+                    {
+                      points: [selectedSection.start, selectedSection.end],
+                      strokeColor: "#2563eb",
+                      strokeWidth: 0.24,
+                      layer: selectedSection.layer,
+                    },
+                  ],
+                }
+              : undefined
+          }
+          height={height}
+          allowEditing={false}
+          clickToInteractEnabled={false}
+        />
+      </Suspense>
+    </div>
   )
 }

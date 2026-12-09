@@ -171,4 +171,14 @@ test("controlled selection and missing sections do not display another channel's
       />,
     ),
   ).toContain("Selected channel was not found")
+  const empty = renderToStaticMarkup(
+    <SignalIntegrityViewer
+      circuitJson={[]}
+      className="host-viewer"
+      containerStyle={{ height: "100%" }}
+    />,
+  )
+  expect(empty).toContain('class="simv-si host-viewer"')
+  expect(empty).toContain("height:100%")
+  expect(empty).toContain("color-scheme:light")
 })
