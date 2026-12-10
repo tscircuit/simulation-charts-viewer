@@ -59,12 +59,21 @@ test("DC operating points render as a measurement table", () => {
   expect(html).not.toMatch(/class="simv-plot"/)
 })
 
-test("AC defaults to linked magnitude and phase, with a controlled single-pane option", () => {
-  const both = renderToStaticMarkup(
+test("AC defaults to magnitude without controls, with phase available to hosts", () => {
+  const magnitude = renderToStaticMarkup(
     <SimulationChartsViewer circuitJson={acDecadeSweepCircuitJson} />,
+  )
+  expect(magnitude).toMatch(/Voltage versus Frequency/)
+  expect(magnitude).not.toMatch(/Phase versus Frequency|<select/)
+  const both = renderToStaticMarkup(
+    <SimulationChartsViewer
+      circuitJson={acDecadeSweepCircuitJson}
+      acSweepView="both"
+    />,
   )
   expect(both).toMatch(/Voltage versus Frequency/)
   expect(both).toMatch(/Phase versus Frequency/)
+  expect(both).not.toMatch(/<select/)
   const phase = renderToStaticMarkup(
     <SimulationChartsViewer
       circuitJson={acDecadeSweepCircuitJson}

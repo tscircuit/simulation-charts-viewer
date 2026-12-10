@@ -241,9 +241,11 @@ test("wheel and drag leave geometry and scales fixed", async ({ page }) => {
   await expect(path).toHaveAttribute("d", original!)
 })
 
-test("simulation and AC selectors apply only to relevant results", async ({
+test("selectors appear only for multiple simulations or results", async ({
   page,
 }) => {
+  const single = await openFixture(page, "examples/ac/decade.fixture.tsx")
+  await expect(single.locator(".simv select")).toHaveCount(0)
   const fixture = await openFixture(
     page,
     "examples/interaction/multiple-simulations.fixture.tsx",
@@ -251,19 +253,19 @@ test("simulation and AC selectors apply only to relevant results", async ({
   await fixture
     .getByLabel("Simulation", { exact: true })
     .selectOption("simulation_experiment_ac_decade_sweep")
+  await expect(fixture.locator(".simv select")).toHaveCount(1)
+  await expect(
+    fixture.getByRole("img", { name: "Voltage versus Frequency" }),
+  ).toBeVisible()
   await expect(
     fixture.getByRole("img", { name: "Phase versus Frequency" }),
-  ).toBeVisible()
+  ).toHaveCount(0)
   await fixture
     .getByRole("group", { name: /^Voltage sample inspector/ })
     .focus()
   await page.keyboard.press("End")
-  await fixture.getByLabel("AC view", { exact: true }).selectOption("phase")
   await expect(
-    fixture.getByRole("img", { name: "Voltage versus Frequency" }),
-  ).toHaveCount(0)
-  await expect(
-    fixture.getByLabel("Phase sample coordinate", { exact: true }),
+    fixture.getByLabel("Voltage sample coordinate", { exact: true }),
   ).toContainText("1 MHz")
   await fixture
     .getByLabel("Simulation", { exact: true })
@@ -341,8 +343,7 @@ for (const width of [320, 390, 768]) {
   }) => {
     await openRenderer(page, "examples/ac/decade.fixture.tsx")
     await page.setViewportSize({ width, height: 800 })
-    await page.getByLabel("AC view", { exact: true }).selectOption("phase")
-    const chart = page.getByRole("img", { name: "Phase versus Frequency" })
+    const chart = page.getByRole("img", { name: "Voltage versus Frequency" })
     await expect
       .poll(async () =>
         Number((await chart.getAttribute("viewBox"))!.split(" ")[2]),
@@ -385,7 +386,7 @@ test("embedded viewers keep independent state and sizing", async ({ page }) => {
   await expect(
     viewers.nth(0).locator('path[data-series-id="voltage-graph-vout"]'),
   ).toHaveCount(0)
-  await expect(viewers.nth(1).locator("path[data-series-id]")).toHaveCount(4)
+  await expect(viewers.nth(1).locator("path[data-series-id]")).toHaveCount(2)
   const chart = viewers.nth(1).locator(".simv-plot svg").first()
   const original = await chart.getAttribute("viewBox")
   await viewers.nth(1).evaluate((element) => {

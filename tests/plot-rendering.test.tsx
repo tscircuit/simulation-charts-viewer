@@ -14,7 +14,7 @@ test("transient, logarithmic AC, and scope SVGs preserve plot geometry", () => {
     scope: mixedScopeCircuit,
   })) {
     const markup = renderToStaticMarkup(
-      <SimulationChartsViewer circuitJson={circuitJson} />,
+      <SimulationChartsViewer circuitJson={circuitJson} acSweepView="both" />,
     )
     const plots = Array.from(
       markup.matchAll(/<svg\b[^>]*>[\s\S]*?<\/svg>/g),

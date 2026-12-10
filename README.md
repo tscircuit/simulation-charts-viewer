@@ -21,7 +21,7 @@ The host owns application navigation, file loading, borders, and export actions.
 | --- | --- |
 | `circuitJson` | Required saved Circuit JSON. |
 | `simulationExperimentId`, `onSimulationChange` | Controlled simulation selection. |
-| `acSweepView`, `onAcSweepViewChange` | `"both"` (default), `"magnitude"`, or `"phase"`. |
+| `acSweepView` | `"magnitude"` (default), `"phase"`, or `"both"`. Set by the host. |
 | `eyeDiagramId`, `onEyeDiagramChange` | Controlled eye selection; an empty ID selects waveforms. |
 | `hideControls`, `hideGrid` | Hide result selectors or grid lines; both default to false. |
 | `isLoading`, `error` | Host simulation status. |
