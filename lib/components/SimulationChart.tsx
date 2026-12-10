@@ -143,11 +143,7 @@ export function SimulationChart({
   const allowCursor = pane.simulationResult.kind !== "eye"
 
   return (
-    <section
-      className="simv-chart"
-      aria-label={pane.title}
-      style={plotHeight !== undefined ? { flex: "0 0 auto" } : undefined}
-    >
+    <section className="simv-chart" aria-label={pane.title}>
       <div className="simv-chart-heading">
         <h3>{pane.title}</h3>
         {allowCursor && cursorX !== null && (
@@ -216,7 +212,11 @@ export function SimulationChart({
         className="simv-plot"
         style={
           plotHeight !== undefined
-            ? { height: Math.max(180, plotHeight), flex: "0 0 auto" }
+            ? {
+                height: Math.max(180, plotHeight),
+                aspectRatio: "auto",
+                maxHeight: "none",
+              }
             : undefined
         }
         tabIndex={allowCursor ? 0 : undefined}

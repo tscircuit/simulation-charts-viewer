@@ -7,7 +7,7 @@ export const styles = `
 .simv-selectors { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 12px 0; flex:none; }
 .simv-selectors select { min-width:0; max-width:100%; border:1px solid var(--simv-border); border-radius:4px; background:var(--simv-bg); padding:5px 24px 5px 8px; font-size:12px; text-overflow:ellipsis; }
 .simv-results { flex:1; min-height:0; min-width:0; overflow:auto; display:flex; flex-direction:column; padding:8px 12px; gap:12px; }
-.simv-chart { flex:1; display:flex; flex-direction:column; min-width:0; min-height:228px; }
+.simv-chart { flex:none; display:flex; flex-direction:column; min-width:0; min-height:228px; }
 .simv-chart-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:24px; }
 .simv-chart h3 { margin:0; font-size:12px; font-weight:500; color:var(--simv-muted); }
 .simv-coordinate-actions { display:flex; align-items:center; gap:8px; }
@@ -22,7 +22,7 @@ export const styles = `
 .simv-trace[aria-pressed=false] { color:var(--simv-muted); }
 .simv-trace[aria-pressed=false] .simv-trace-label { text-decoration:line-through; }
 .simv-trace[aria-pressed=false] .simv-trace-line { background:var(--simv-muted) !important; }
-.simv-plot { position:relative; flex:1; min-width:0; min-height:160px; }
+.simv-plot { position:relative; flex:none; min-width:0; min-height:180px; aspect-ratio:16 / 10; max-height:360px; }
 .simv-plot svg { display:block; overflow:hidden; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; cursor:default; touch-action:pan-y; }
 .simv-plot text { fill:var(--simv-muted); }
 .simv-cursor line { stroke:var(--simv-muted); stroke-width:1; }
