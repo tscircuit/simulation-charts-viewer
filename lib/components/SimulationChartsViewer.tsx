@@ -21,7 +21,6 @@ export interface SimulationChartsViewerProps {
   simulationExperimentId?: string
   onSimulationChange?: (simulationExperimentId: string) => void
   acSweepView?: AcSweepDisplay
-  onAcSweepViewChange?: (view: AcSweepDisplay) => void
   hideControls?: boolean
   hideGrid?: boolean
   eyeDiagramId?: string
@@ -43,8 +42,7 @@ export function SimulationChartsViewer({
   circuitJson,
   simulationExperimentId,
   onSimulationChange,
-  acSweepView: controlledAcView,
-  onAcSweepViewChange,
+  acSweepView = "magnitude",
   hideControls = false,
   hideGrid = false,
   eyeDiagramId,
@@ -66,8 +64,6 @@ export function SimulationChartsViewer({
     simulationId: string
     eyeId: string
   }>()
-  const [localAcView, setLocalAcView] = useState<AcSweepDisplay>("both")
-  const acView = controlledAcView ?? localAcView
   const activeId =
     simulationExperimentId ??
     (options.some((option) => option.id === selectedId)
@@ -96,10 +92,10 @@ export function SimulationChartsViewer({
           : getSimulationResult({
               circuitJson,
               simulationExperimentId: activeId,
-              acSweepView: acView === "both" ? "magnitude" : acView,
+              acSweepView: acSweepView === "both" ? "magnitude" : acSweepView,
             })
       const simulationResults = [simulationResult]
-      if (simulationResult.kind === "ac_sweep" && acView === "both")
+      if (simulationResult.kind === "ac_sweep" && acSweepView === "both")
         simulationResults.push(
           getSimulationResult({
             circuitJson,
@@ -111,7 +107,7 @@ export function SimulationChartsViewer({
     } catch (cause) {
       return { error: cause instanceof Error ? cause.message : String(cause) }
     }
-  }, [circuitJson, activeId, active, eyeId, acView, isLoading, error])
+  }, [circuitJson, activeId, active, eyeId, acSweepView, isLoading, error])
   const simulationResult = result?.simulationResults?.[0]
   const renderError = error ?? result?.error
   const selectors = active && (
@@ -159,22 +155,6 @@ export function SimulationChartsViewer({
           ))}
         </select>
       )}
-      {simulationResult?.kind === "ac_sweep" && (
-        <select
-          className="simv-ac-view"
-          aria-label="AC view"
-          value={acView}
-          onChange={(event) => {
-            const view = event.target.value as AcSweepDisplay
-            setLocalAcView(view)
-            onAcSweepViewChange?.(view)
-          }}
-        >
-          <option value="both">Magnitude + phase</option>
-          <option value="magnitude">Magnitude</option>
-          <option value="phase">Phase</option>
-        </select>
-      )}
     </>
   )
   let message: ReactNode
@@ -219,9 +199,7 @@ export function SimulationChartsViewer({
       <style>{styles}</style>
       {!hideControls &&
         active &&
-        (options.length > 1 ||
-          active.eyes.length > 0 ||
-          simulationResult?.kind === "ac_sweep") && (
+        (options.length > 1 || active.eyes.length > 0) && (
           <div className="simv-selectors">{selectors}</div>
         )}
       {message ?? (
