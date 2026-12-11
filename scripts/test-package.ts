@@ -110,6 +110,7 @@ try {
     const require=createRequire(import.meta.url);
     assert.throws(()=>require.resolve('@tscircuit/core'));
     assert.throws(()=>require.resolve('@tscircuit/pcb-viewer'));
+    assert.throws(()=>require.resolve('transformation-matrix'));
   `,
     ],
     directory,

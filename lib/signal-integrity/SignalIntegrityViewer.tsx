@@ -1,5 +1,5 @@
 import type { SimulationPcbDriverReceiverChannel } from "circuit-json"
-import { type CSSProperties, useId, useMemo, useRef, useState } from "react"
+import { type CSSProperties, useId, useRef, useState } from "react"
 import { SimulationChartsViewer } from "../components/SimulationChartsViewer"
 import { getSimulationOptions } from "../data/get-simulation-result"
 import { isSwitchingChannel } from "../data/is-switching-channel"
@@ -57,13 +57,9 @@ export function SignalIntegrityViewer({
     containerRef,
     initialHeight: height,
   })
-  const channels = useMemo(
-    () =>
-      circuitJson.filter(
-        (record): record is SimulationPcbDriverReceiverChannel =>
-          record.type === "simulation_pcb_driver_receiver_channel",
-      ),
-    [circuitJson],
+  const channels = circuitJson.filter(
+    (record): record is SimulationPcbDriverReceiverChannel =>
+      record.type === "simulation_pcb_driver_receiver_channel",
   )
   const [localChannelId, setLocalChannelId] =
     useState<SignalIntegrityChannelId>()
@@ -83,9 +79,8 @@ export function SignalIntegrityViewer({
     (entry) =>
       entry.simulation_pcb_driver_receiver_channel_id === activeChannelId,
   )
-  const channelSections = useMemo(
-    () => sections.filter((section) => section.channelId === activeChannelId),
-    [sections, activeChannelId],
+  const channelSections = sections.filter(
+    (section) => section.channelId === activeChannelId,
   )
   const activeSectionId =
     sectionId ??
@@ -93,10 +88,7 @@ export function SignalIntegrityViewer({
       ? localSectionId
       : channelSections[0]?.id)
   const section = channelSections.find((entry) => entry.id === activeSectionId)
-  const plottedCircuit = useMemo(
-    () => (channel ? channelCircuit({ circuitJson, channel }) : []),
-    [circuitJson, channel],
-  )
+  const plottedCircuit = channel ? channelCircuit({ circuitJson, channel }) : []
   const eyes =
     channel && isSwitchingChannel(channel)
       ? (getSimulationOptions(plottedCircuit).find(
@@ -186,7 +178,7 @@ export function SignalIntegrityViewer({
                 </button>
               ))}
             </div>
-            {channelSections.length > 0 && (
+            {channelSections.length > 1 && (
               <label className="simv-si-section-select">
                 Section
                 <select

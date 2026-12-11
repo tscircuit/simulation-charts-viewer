@@ -68,12 +68,10 @@
     "react-cosmos-plugin-vite": "7.0.0",
     "react-dom": "19.1.0",
     "tscircuit": "0.0.3321",
+    "transformation-matrix": "^3.1.0",
     "tsup": "^8.5.0",
     "typescript": "^5.9.0",
     "vite": "^7.0.0"
-  },
-  "dependencies": {
-    "transformation-matrix": "^3.1.0"
   },
   "peerDependenciesMeta": {
     "@tscircuit/pcb-viewer": {

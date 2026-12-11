@@ -4,9 +4,6 @@
   "workspaces": {
     "": {
       "name": "@tscircuit/simulation-charts-viewer",
-      "dependencies": {
-        "transformation-matrix": "^3.1.0",
-      },
       "devDependencies": {
         "@axe-core/playwright": "^4.14.1",
         "@biomejs/biome": "1.9.4",
@@ -24,6 +21,7 @@
         "react-cosmos": "7.0.0",
         "react-cosmos-plugin-vite": "7.0.0",
         "react-dom": "19.1.0",
+        "transformation-matrix": "^3.1.0",
         "tscircuit": "0.0.3321",
         "tsup": "^8.5.0",
         "typescript": "^5.9.0",

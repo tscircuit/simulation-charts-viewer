@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useRef } from "react"
+import { lazy, Suspense, useRef } from "react"
 import type { SimulationCircuitJson } from "../data/types"
 import { useContainerHeight } from "../utils/use-container-height"
 import type { SignalIntegritySection } from "./types"
@@ -18,12 +18,11 @@ export function SignalIntegrityBoard({
 }): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null)
   const height = useContainerHeight({ containerRef, initialHeight: 320 })
-  const boardCircuit = useMemo(() => [...circuitJson], [circuitJson])
   return (
     <div ref={containerRef} style={{ height: "100%" }}>
       <Suspense fallback={<p role="status">Loading board…</p>}>
         <PCBViewer
-          circuitJson={boardCircuit}
+          circuitJson={[...circuitJson]}
           renderer="canvas"
           debugGraphics={
             selectedSection
