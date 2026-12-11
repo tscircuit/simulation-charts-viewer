@@ -44,6 +44,13 @@ try {
     types: "./dist/data/index.d.ts",
     default: "./dist/data/index.js",
   })
+  assert.deepEqual(packed.exports["./signal-integrity"], {
+    types: "./dist/signal-integrity/index.d.ts",
+    default: "./dist/signal-integrity/index.js",
+  })
+  assert.deepEqual(packed.peerDependenciesMeta["@tscircuit/pcb-viewer"], {
+    optional: true,
+  })
   assert.ok(!(await readdir(target)).includes("examples"))
   await writeFile(
     join(directory, "package.json"),
@@ -94,9 +101,16 @@ try {
       `
     import assert from 'node:assert/strict';
     import React from 'react';
+    import {createRequire} from 'node:module';
     import {renderToStaticMarkup} from 'react-dom/server';
     import {SimulationChartsViewer} from '@tscircuit/simulation-charts-viewer';
+    import {SignalIntegrityViewer} from '@tscircuit/simulation-charts-viewer/signal-integrity';
     assert.match(renderToStaticMarkup(React.createElement(SimulationChartsViewer,{circuitJson:[]})),/No simulation found/);
+    assert.match(renderToStaticMarkup(React.createElement(SignalIntegrityViewer,{circuitJson:[]})),/No PCB channel simulations found/);
+    const require=createRequire(import.meta.url);
+    assert.throws(()=>require.resolve('@tscircuit/core'));
+    assert.throws(()=>require.resolve('@tscircuit/pcb-viewer'));
+    assert.throws(()=>require.resolve('transformation-matrix'));
   `,
     ],
     directory,
@@ -106,9 +120,13 @@ try {
     `
     import {SimulationChartsViewer,type SimulationChartsViewerProps} from '@tscircuit/simulation-charts-viewer';
     import {getSimulationResult} from '@tscircuit/simulation-charts-viewer/data';
+    import {SignalIntegrityViewer,type SignalIntegrityViewerProps,type SignalIntegritySection} from '@tscircuit/simulation-charts-viewer/signal-integrity';
     const props:SimulationChartsViewerProps={circuitJson:[],hideControls:true};
     const viewer=<SimulationChartsViewer {...props}/>;
-    void viewer;void getSimulationResult;
+    const sections:SignalIntegritySection[]=[];
+    const inspection:SignalIntegrityViewerProps={circuitJson:[],sections};
+    const inspector=<SignalIntegrityViewer {...inspection}/>;
+    void viewer;void inspector;void getSimulationResult;
   `,
   )
   await writeFile(
@@ -127,8 +145,47 @@ try {
     }),
   )
   run([process.execPath, "x", "--no-install", "tsc", "--noEmit"], directory)
+  const chartsEntry = join(directory, "consume-charts.tsx")
+  await writeFile(
+    chartsEntry,
+    `
+    import {SimulationChartsViewer} from '@tscircuit/simulation-charts-viewer';
+    import {getSimulationOptions} from '@tscircuit/simulation-charts-viewer/data';
+    export const viewer=<SimulationChartsViewer circuitJson={[]}/>;
+    export const options=getSimulationOptions([]);
+  `,
+  )
+  const chartsBundle = await Bun.build({
+    entrypoints: [chartsEntry],
+    target: "browser",
+  })
+  assert.ok(chartsBundle.success, String(chartsBundle.logs))
+
+  // Only signal-integrity consumers install the optional board-viewer peer.
+  run(
+    [
+      process.execPath,
+      "add",
+      "--ignore-scripts",
+      `@tscircuit/pcb-viewer@${packageJson.devDependencies["@tscircuit/pcb-viewer"]}`,
+    ],
+    directory,
+  )
+  const inspectionEntry = join(directory, "consume-inspection.tsx")
+  await writeFile(
+    inspectionEntry,
+    `
+    import {SignalIntegrityViewer} from '@tscircuit/simulation-charts-viewer/signal-integrity';
+    export const viewer=<SignalIntegrityViewer circuitJson={[]}/>;
+  `,
+  )
+  const inspectionBundle = await Bun.build({
+    entrypoints: [inspectionEntry],
+    target: "browser",
+  })
+  assert.ok(inspectionBundle.success, String(inspectionBundle.logs))
   console.log(
-    "Packed package: Node ESM, React-free data, SSR, and consumer types passed.",
+    "Packed package: Node ESM, React-free data, SSR, consumer types, and browser bundles passed.",
   )
 } finally {
   await rm(directory, { recursive: true, force: true })
