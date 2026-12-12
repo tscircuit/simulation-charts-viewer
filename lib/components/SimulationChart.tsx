@@ -122,7 +122,7 @@ export function SimulationChart({
         (entry.windows ?? [entry.points]).map((points, index) => ({
           id: `${entry.id}-${index}`,
           series: entry,
-          d: reduceSamples(points, Math.max(1, right - left))
+          d: reduceSamples(points, right - left, xProjection.axis)
             .map((point, index) => {
               const x = project({
                 coordinate: point.x,

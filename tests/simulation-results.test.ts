@@ -224,7 +224,8 @@ test("200,001 samples render without argument spreading and retain isolated extr
   })
   const points = result.series[0]!.points
   expect(points.length).toBe(200_001)
-  const reduced = reduceSamples(points, 500)
+  const xAxis = buildAxis([0, 10], { disablePadding: true })
+  const reduced = reduceSamples(points, 500, xAxis)
   expect(reduced.length <= 2000).toBeTruthy()
   expect(reduced.some((point) => point.y === -2)).toBeTruthy()
   expect(reduced.some((point) => point.y === 7)).toBeTruthy()
@@ -237,6 +238,24 @@ test("200,001 samples render without argument spreading and retain isolated extr
   )
   expect(axis.min < -2 && axis.max > 7).toBeTruthy()
   expect(points.length).toBe(200_001)
+})
+
+test("descending log sweeps retain frequency columns and repeated-x extrema in order", () => {
+  const dense = Array.from({ length: 30 }, (_, i) => ({
+    x: 1e6,
+    y: i === 2 ? 7 : i === 8 ? -4 : 0,
+  }))
+  const tail = [1e4, 1e3, 100, 10, 1].map((x) => ({ x, y: 0 }))
+  const axis = buildAxis([1, 1e6], { scale: "log" })
+  const points = [...dense, ...tail]
+  expect(reduceSamples(points, 6, axis)).toEqual([
+    dense[0]!,
+    dense[2]!,
+    dense[8]!,
+    dense.at(-1)!,
+    ...tail,
+  ])
+  expect(reduceSamples(tail, 6, axis)).toBe(tail)
 })
 
 test("nanoamp values and a narrow nonzero axis keep distinct labels", () => {

@@ -132,27 +132,44 @@ export function unproject({
   return projection.axis.scale === "log" ? 10 ** coordinate : coordinate
 }
 
-/** Reduce display geometry only; keep each bucket's extrema in sample order. */
+/** Reduce display geometry only; keep each column's extrema in sample order. */
 export function reduceSamples(
   points: readonly Sample[],
   budget: number,
+  xAxis: Axis,
 ): readonly Sample[] {
   const buckets = Math.max(1, Math.floor(budget))
   if (points.length <= buckets * 4) return points
+  // Adaptive time steps can put most of a recording in a single pixel.
+  // Use the shared axis, including its log scale, and clamp the right edge.
+  const projection = createAxisProjection({
+    axis: xAxis,
+    startPx: 0,
+    endPx: buckets,
+  })
+  const column = (coordinate: number) =>
+    Math.max(
+      0,
+      Math.min(buckets - 1, Math.floor(project({ coordinate, projection }))),
+    )
   const result: Sample[] = []
-  for (let bucket = 0; bucket < buckets; bucket++) {
-    const start = Math.floor((bucket * points.length) / buckets)
-    const end = Math.floor(((bucket + 1) * points.length) / buckets)
+  // Each path is monotonic, so a column is contiguous in either direction.
+  let start = 0
+  while (start < points.length) {
+    const bucket = column(points[start]!.x)
     let minIndex = start
     let maxIndex = start
-    for (let index = start + 1; index < end; index++) {
-      if (points[index]!.y < points[minIndex]!.y) minIndex = index
-      if (points[index]!.y > points[maxIndex]!.y) maxIndex = index
+    let end = start + 1
+    while (end < points.length && column(points[end]!.x) === bucket) {
+      if (points[end]!.y < points[minIndex]!.y) minIndex = end
+      if (points[end]!.y > points[maxIndex]!.y) maxIndex = end
+      end++
     }
     for (const index of [...new Set([start, minIndex, maxIndex, end - 1])].sort(
       (a, b) => a - b,
     ))
       result.push(points[index]!)
+    start = end
   }
   return result
 }
