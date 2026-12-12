@@ -16,7 +16,7 @@
         "@types/react": "^19.1.0",
         "@types/react-dom": "^19.1.0",
         "@vitejs/plugin-react": "^5.0.0",
-        "circuit-json": "0.0.565",
+        "circuit-json": "0.0.569",
         "pver": "0.0.43",
         "react": "19.1.0",
         "react-cosmos": "7.0.0",
@@ -303,7 +303,7 @@
 
     "chokidar": ["chokidar@3.6.0", "", { "dependencies": { "anymatch": "~3.1.2", "braces": "~3.0.2", "glob-parent": "~5.1.2", "is-binary-path": "~2.1.0", "is-glob": "~4.0.1", "normalize-path": "~3.0.0", "readdirp": "~3.6.0" }, "optionalDependencies": { "fsevents": "~2.3.2" } }, "sha512-7VT13fmjotKpGipCW9JEQAusEPE+Ei8nl6/g4FBAmIm0GOOLMua9NDDo/DWp0ZAxCr3cPq5ZpBqmPAQgDda2Pw=="],
 
-    "circuit-json": ["circuit-json@0.0.565", "", { "peerDependencies": { "format-si-unit": "*" } }, "sha512-dAvuQGYfSCYBiY85NULHnoKYacEVPwTl5ocoShVVLQb9zdPRq3rgaixrHIFtwF2I1dctHS3/V1GjdWDB6ywsfQ=="],
+    "circuit-json": ["circuit-json@0.0.569", "", { "peerDependencies": { "format-si-unit": "*" } }, "sha512-mcvY2YgQguTCBPOmuVqgLvHbQIyefYai3txxzzLnxY4QlYuCb2rt8JXMOivPzifEnuWYs93+XkasHy0M+IqRkw=="],
 
     "cliui": ["cliui@8.0.1", "", { "dependencies": { "string-width": "^4.2.0", "strip-ansi": "^6.0.1", "wrap-ansi": "^7.0.0" } }, "sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ=="],
 

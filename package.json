@@ -54,7 +54,7 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^5.0.0",
-    "circuit-json": "0.0.565",
+    "circuit-json": "0.0.569",
     "pver": "0.0.43",
     "react": "19.1.0",
     "react-cosmos": "7.0.0",
