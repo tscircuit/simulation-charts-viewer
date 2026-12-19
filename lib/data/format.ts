@@ -11,14 +11,57 @@ const PREFIXES = [
   { power: 12, prefix: "T" },
 ] as const
 
+const INPUT_PREFIX_POWERS: Record<string, number> = {
+  f: -15,
+  p: -12,
+  n: -9,
+  µ: -6,
+  u: -6,
+  m: -3,
+  k: 3,
+  M: 6,
+  G: 9,
+  T: 12,
+}
+
+const SI_BASE_UNITS = new Set([
+  "s",
+  "V",
+  "A",
+  "Hz",
+  "Ω",
+  "ohm",
+  "F",
+  "H",
+  "W",
+  "J",
+  "C",
+  "S",
+])
+
+const NON_SI_UNITS = new Set(["°", "div", "%", "dB"])
+
+function normalizeSiUnit(unit: string): {
+  baseFactor: number
+  baseUnit: string
+} {
+  if (unit.length > 1) {
+    const prefixPower = INPUT_PREFIX_POWERS[unit[0]!]
+    const rest = unit.slice(1)
+    if (prefixPower !== undefined && SI_BASE_UNITS.has(rest)) {
+      return { baseFactor: 10 ** prefixPower, baseUnit: rest }
+    }
+  }
+  return { baseFactor: 1, baseUnit: unit }
+}
+
 export function getDisplayUnit(
   magnitude: number,
   unit: string,
 ): { factor: number; unit: string } {
-  const baseFactor = unit === "ms" ? 0.001 : 1
-  const baseUnit = unit === "ms" ? "s" : unit
-  if (baseUnit === "°" || baseUnit === "div" || !baseUnit)
-    return { factor: 1, unit: baseUnit }
+  if (!unit || NON_SI_UNITS.has(unit) || !Number.isFinite(magnitude))
+    return { factor: 1, unit }
+  const { baseFactor, baseUnit } = normalizeSiUnit(unit)
   const absolute = Math.abs(magnitude * baseFactor)
   const power =
     absolute === 0
